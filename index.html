@@ -441,10 +441,12 @@ Réponds UNIQUEMENT avec un objet JSON de cette forme :
           body: JSON.stringify({ prompt, images: imgs }),
         });
       } catch (e) {
-        throw e?.name === "AbortError" ? gemErr("cancelled") : gemErr("upstream_error");
+        // Le navigateur bloque la réponse quand l'adresse du site n'est pas autorisée par le relais.
+        throw e?.name === "AbortError" ? gemErr("cancelled") : gemErr("cf_blocked");
       }
       const j = await r.json().catch(() => ({}));
       if (r.status === 429 || j.error === "quota") { setupGemini(); throw gemErr("cf_quota"); }
+      if (r.status === 403) throw gemErr("cf_blocked");
       if (r.status === 413) throw gemErr("prompt_too_large");
       if (!r.ok || typeof j.text !== "string") throw gemErr("upstream_error", j.message);
       const text = j.text;
@@ -459,7 +461,8 @@ Réponds UNIQUEMENT avec un objet JSON de cette forme :
   function setupCloudflare() {
     mode = "cloudflare";
     imgLimits = { maxCount: 6 };
-    ERREURS.cf_quota = "L’IA gratuite du site a atteint sa limite pour aujourd’hui. Tu peux utiliser ta propre clé Gemini gratuite ci-dessous, ou réessayer demain.";
+    ERREURS.cf_blocked = `L’IA gratuite refuse cette adresse (${location.origin === "null" ? "fichier ouvert depuis l’ordinateur" : location.origin}), ou internet est coupé. Ouvre le site depuis son adresse GitHub ; si c’est déjà le cas, cette adresse doit être ajoutée dans ALLOWED_ORIGINS sur Cloudflare.`;
+    ERREURS.cf_quota ="L’IA gratuite du site a atteint sa limite pour aujourd’hui. Tu peux utiliser ta propre clé Gemini gratuite ci-dessous, ou réessayer demain.";
     sample = cloudflareBackend;
     updateGo();
   }
