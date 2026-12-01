@@ -1,0 +1,858 @@
+<title>Cahier Malin</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@600&display=swap">
+<style>
+/* Layout : une page de cahier à petits carreaux, marge rouge à gauche ; colonne centrale 760px, deux onglets (Fiche / Exercices) sous la zone photo. */
+:root {
+  --paper: #fbfcff;
+  --grid: #dfe6f5;
+  --ink: #1b2340;
+  --ink-soft: #55607f;
+  --pen: #1f4fd1;
+  --pen-soft: #e6ecfd;
+  --margin: #e0525a;
+  --highlight: #fff07a;
+  --card: #ffffff;
+  --line: #cfd7ea;
+  --good: #1d8a52;
+  --good-soft: #e3f5ea;
+  --bad: #c8363f;
+  --bad-soft: #fde8e9;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-hand: "Caveat", "Comic Sans MS", cursive;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #121729; --grid: #1c2338; --ink: #e8ecf8; --ink-soft: #9aa5c4; --pen: #8aa8ff; --pen-soft: #1e2a52;
+  --margin: #ff7a80; --highlight: #6b5d12; --card: #171d33; --line: #2b3554;
+  --good: #5fd497; --good-soft: #143326; --bad: #ff8a90; --bad-soft: #3a1a1e; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #121729; --grid: #1c2338; --ink: #e8ecf8; --ink-soft: #9aa5c4; --pen: #8aa8ff; --pen-soft: #1e2a52;
+  --margin: #ff7a80; --highlight: #6b5d12; --card: #171d33; --line: #2b3554;
+  --good: #5fd497; --good-soft: #143326; --bad: #ff8a90; --bad-soft: #3a1a1e; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.wrap {
+  max-width: 800px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 64px;
+  display: grid; gap: 28px;
+}
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+header { display: grid; gap: 6px; padding-left: 18px; border-left: 3px solid var(--margin); }
+header h1 { font-size: clamp(2rem, 6vw, 2.8rem); font-weight: 800; letter-spacing: -0.02em; }
+header h1 .hand { font-family: var(--font-hand); color: var(--pen); font-weight: 600; font-size: 1.1em; }
+header p { margin: 0; color: var(--ink-soft); max-width: 60ch; }
+
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 16px; }
+.label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); font-weight: 700; }
+
+.drop {
+  border: 2px dashed var(--line); border-radius: 10px; padding: 22px; text-align: center;
+  display: grid; gap: 10px; justify-items: center; cursor: pointer; transition: border-color .15s, background .15s;
+}
+.drop:hover, .drop.over { border-color: var(--pen); background: var(--pen-soft); }
+.drop strong { font-family: var(--font-display); font-size: 1.15rem; }
+.drop small { color: var(--ink-soft); }
+.drop .btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+.thumbs { display: flex; gap: 10px; flex-wrap: wrap; }
+.thumb { position: relative; width: 92px; height: 120px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: var(--paper); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb button { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; cursor: pointer; font-size: 14px; line-height: 1; }
+.thumb span { position: absolute; bottom: 4px; left: 6px; font-size: 0.7rem; background: rgba(0,0,0,.6); color: #fff; padding: 0 5px; border-radius: 4px; }
+
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.opts label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--ink-soft); }
+select, input[type="text"] {
+  font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; width: 100%;
+}
+button { font: inherit; }
+.btn {
+  border: 0; border-radius: 8px; padding: 10px 18px; cursor: pointer; font-weight: 700;
+  background: var(--pen); color: var(--paper); font-family: var(--font-display); font-size: 1rem;
+}
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--pen); border: 1.5px solid var(--pen); }
+.btn.small { padding: 6px 12px; font-size: 0.9rem; }
+:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.status { color: var(--ink-soft); font-size: 0.95rem; }
+.status.err { color: var(--bad); }
+.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--pen); border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+/* Résultat */
+.result-head { display: grid; gap: 6px; }
+.result-head .tag { font-family: var(--font-hand); color: var(--margin); font-size: 1.4rem; line-height: 1; }
+.result-head h2 { font-size: clamp(1.5rem, 4.5vw, 2rem); }
+.gem { display: grid; gap: 8px; padding: 14px; border-radius: 8px; background: var(--pen-soft); }
+.gem-help { margin: 0; font-size: 0.9rem; max-width: 70ch; }
+.gem-help a { color: var(--pen); font-weight: 700; }
+#gem-key { flex: 1 1 220px; min-width: 0; }
+.sample-note { font-size: 0.85rem; background: var(--pen-soft); color: var(--ink); border-radius: 6px; padding: 8px 12px; }
+.tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--line); }
+.tab {
+  border: 0; background: transparent; padding: 10px 16px; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--ink-soft);
+  border-bottom: 3px solid transparent; margin-bottom: -2px;
+}
+.tab[aria-selected="true"] { color: var(--pen); border-bottom-color: var(--pen); }
+
+.sheet { display: grid; gap: 22px; }
+.sheet section { display: grid; gap: 8px; }
+.sheet h3 { font-size: 1.15rem; display: flex; align-items: baseline; gap: 8px; }
+.sheet h3::before { content: ""; width: 10px; height: 10px; background: var(--margin); border-radius: 2px; flex: none; transform: translateY(-1px); }
+.sheet p { margin: 0; max-width: 68ch; }
+.defs { display: grid; gap: 8px; margin: 0; }
+.defs div { display: grid; grid-template-columns: minmax(110px, 200px) 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.defs dt { font-weight: 700; }
+.defs dt mark { background: linear-gradient(transparent 45%, var(--highlight) 45%); color: inherit; padding: 0 2px; }
+.defs dd { margin: 0; min-width: 0; }
+@media (max-width: 520px) { .defs div { grid-template-columns: 1fr; gap: 2px; } }
+.sheet ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.formula { font-family: ui-monospace, "SF Mono", Menlo, monospace; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; overflow-x: auto; }
+.formula small { display: block; font-family: var(--font-body); color: var(--ink-soft); }
+.traps li::marker { content: "⚠ "; color: var(--margin); }
+.memo { font-family: var(--font-hand); font-size: 1.5rem; color: var(--pen); line-height: 1.25; transform: rotate(-1deg); padding: 6px 0; }
+
+.ex-list { display: grid; gap: 16px; }
+.ex { border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; background: var(--card); }
+.ex-top { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.ex-num { font-family: var(--font-display); font-weight: 800; color: var(--pen); }
+.chip { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 8px; border-radius: 999px; background: var(--pen-soft); color: var(--pen); font-weight: 700; }
+.ex-q { margin: 0; font-weight: 700; }
+.choices { display: grid; gap: 8px; }
+.choice {
+  text-align: left; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 8px; padding: 10px 12px; cursor: pointer;
+}
+.choice:hover:not(:disabled) { border-color: var(--pen); }
+.choice:disabled { cursor: default; }
+.choice.good { border-color: var(--good); background: var(--good-soft); }
+.choice.bad { border-color: var(--bad); background: var(--bad-soft); }
+.feedback { border-radius: 8px; padding: 10px 12px; font-size: 0.95rem; }
+.feedback.good { background: var(--good-soft); }
+.feedback.bad { background: var(--bad-soft); }
+.feedback.neutral { background: var(--pen-soft); }
+.feedback b { display: block; }
+textarea { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; width: 100%; min-height: 70px; resize: vertical; }
+.scorebar { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: space-between; padding: 12px 16px; border-radius: 10px; background: var(--pen-soft); }
+.score { font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.score small { font-size: 0.85rem; font-weight: 500; color: var(--ink-soft); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Cahier <span class="hand">Malin</span></h1>
+    <p>Prends ton cours en photo. L’IA te prépare une fiche de révision et des exercices corrigés pour ton prochain contrôle.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="t-photos">
+    <div class="label" id="t-photos">1 · Ton cours</div>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Ajouter des photos du cours">
+      <strong>Ajoute les pages de ton cours</strong>
+      <small>Photo depuis ton téléphone, ou glisse tes images ici (JPEG, PNG, WebP)</small>
+      <div class="btns">
+        <label class="btn small" for="camera">📷 Prendre une photo</label>
+        <label class="btn small ghost" for="files">Choisir des images</label>
+      </div>
+      <input id="camera" type="file" accept="image/*" capture="environment" hidden>
+      <input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+
+    <div class="gem" id="gem" hidden>
+      <div class="label">Clé Gemini gratuite</div>
+      <p class="gem-help">Hors de claude.ai, le site utilise l’IA gratuite de Google. Crée ta clé sur
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>
+        (compte Google, gratuit), puis colle-la ici. Elle reste enregistrée dans ce navigateur uniquement.</p>
+      <div class="row" id="gem-form">
+        <input id="gem-key" type="password" autocomplete="off" placeholder="Colle ta clé ici (AIza…)" aria-label="Clé API Gemini">
+        <button class="btn small" id="gem-save">Enregistrer</button>
+      </div>
+      <div class="row" id="gem-ok" hidden>
+        <span class="status">✓ Clé Gemini enregistrée.</span>
+        <button class="btn small ghost" id="gem-forget">Oublier la clé</button>
+      </div>
+    </div>
+
+    <div class="label">2 · Réglages</div>
+    <div class="opts">
+      <label>Classe
+        <select id="niveau">
+          <option>6e</option><option>5e</option><option>4e</option><option selected>3e</option>
+          <option>Seconde</option><option>Première</option><option>Terminale</option><option>Études sup.</option>
+        </select>
+      </label>
+      <label>Nombre d’exercices
+        <select id="nb"><option>5</option><option selected>8</option><option>12</option></select>
+      </label>
+      <label>Difficulté
+        <select id="diff"><option>Facile</option><option selected>Comme au contrôle</option><option>Difficile</option></select>
+      </label>
+      <label>Précision (facultatif)
+        <input id="hint" type="text" placeholder="ex : insister sur les dates">
+      </label>
+    </div>
+    <div class="row">
+      <button class="btn" id="go" disabled>Créer ma fiche et mes exercices</button>
+      <button class="btn ghost" id="stop" hidden>Arrêter</button>
+      <span class="status" id="status" aria-live="polite">Ajoute au moins une photo pour commencer.</span>
+    </div>
+  </section>
+
+  <section class="panel" id="result" aria-live="polite"></section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const EXEMPLE = {
+    exemple: true,
+    titre: "La photosynthèse",
+    matiere: "SVT",
+    resume: "La photosynthèse est le processus par lequel les végétaux chlorophylliens fabriquent leur matière organique à partir de matière minérale, grâce à l’énergie lumineuse. Elle a lieu dans les chloroplastes des cellules des feuilles et rejette du dioxygène.",
+    notions: [
+      { terme: "Chlorophylle", definition: "Pigment vert contenu dans les chloroplastes, qui capte l’énergie de la lumière." },
+      { terme: "Chloroplaste", definition: "Organite des cellules végétales où se déroule la photosynthèse." },
+      { terme: "Matière minérale", definition: "Eau, sels minéraux et dioxyde de carbone, prélevés dans le sol et l’air." },
+      { terme: "Stomates", definition: "Petits orifices sous les feuilles qui permettent les échanges de gaz (CO₂ entrant, O₂ sortant)." }
+    ],
+    points_cles: [
+      "Elle ne se fait qu’à la lumière et dans les parties vertes de la plante.",
+      "Elle consomme du CO₂ et de l’eau, et produit du glucose et du dioxygène.",
+      "Le glucose peut être stocké sous forme d’amidon (mis en évidence par l’eau iodée)."
+    ],
+    formules: [
+      { formule: "6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂", explication: "Bilan de la photosynthèse, en présence de lumière et de chlorophylle." }
+    ],
+    pieges: [
+      "Ne pas confondre photosynthèse (produit O₂) et respiration (consomme O₂, jour et nuit).",
+      "Les racines ne font pas la photosynthèse : elles ne sont pas vertes."
+    ],
+    a_retenir: "Lumière + CO₂ + eau → glucose + O₂, dans les chloroplastes.",
+    exercices: [
+      { type: "qcm", enonce: "Où se déroule la photosynthèse dans la cellule ?", choix: ["Dans le noyau", "Dans les chloroplastes", "Dans la paroi", "Dans la vacuole"], bonne: 1, explication: "Les chloroplastes contiennent la chlorophylle qui capte la lumière." },
+      { type: "vrai_faux", enonce: "Une plante fait la photosynthèse la nuit.", bonne: false, explication: "Faux : sans lumière, pas de photosynthèse. La nuit, la plante respire seulement." },
+      { type: "qcm", enonce: "Quel gaz est rejeté par la photosynthèse ?", choix: ["Le dioxyde de carbone", "L’azote", "Le dioxygène", "La vapeur d’eau uniquement"], bonne: 2, explication: "La photosynthèse rejette du dioxygène (O₂)." },
+      { type: "ouvert", enonce: "On place une feuille à moitié cachée par du papier aluminium au soleil, puis on la teste à l’eau iodée. Que va-t-on observer et pourquoi ?", reponse: "Seule la partie éclairée devient bleu-noir : elle contient de l’amidon, fabriqué grâce à la photosynthèse. La partie cachée n’a pas reçu de lumière, donc pas d’amidon.", explication: "L’eau iodée colore l’amidon en bleu-noir." }
+    ]
+  };
+
+  // ---------- État ----------
+  let photos = [];        // {file, url}
+  let data = null;        // résultat courant
+  let answers = {};       // index -> {ok:boolean|null}
+  let tab = "fiche";
+  let sample = null, imgLimits = null, ctl = null, mode = null;
+
+  const store = {
+    get() { try { return JSON.parse(localStorage.getItem("cahier-malin") || "null"); } catch { return null; } },
+    set(v) { try { localStorage.setItem("cahier-malin", JSON.stringify(v)); } catch {} }
+  };
+
+  // ---------- Photos ----------
+  function addFiles(list) {
+    const max = imgLimits?.maxCount ?? 10;
+    for (const f of list) {
+      if (!f.type.startsWith("image/")) continue;
+      if (photos.length >= max) { setStatus(`Maximum ${max} photos par cours.`, true); break; }
+      photos.push({ file: f, url: URL.createObjectURL(f) });
+    }
+    renderThumbs();
+  }
+  function renderThumbs() {
+    const box = $("thumbs");
+    box.innerHTML = "";
+    photos.forEach((p, i) => {
+      const d = document.createElement("div");
+      d.className = "thumb";
+      d.innerHTML = `<img alt="Page ${i + 1}"><span>p. ${i + 1}</span><button aria-label="Retirer la page ${i + 1}">×</button>`;
+      d.querySelector("img").src = p.url;
+      d.querySelector("button").onclick = (e) => { e.stopPropagation(); URL.revokeObjectURL(p.url); photos.splice(i, 1); renderThumbs(); };
+      box.append(d);
+    });
+    updateGo();
+  }
+  function updateGo() {
+    $("go").disabled = !sample || !photos.length || !!ctl;
+    if (!ctl) {
+      if (!sample) setStatus(mode === "gemini" ? "Enregistre ta clé Gemini pour commencer." : "Connexion à l’IA…");
+      else if (!photos.length) setStatus("Ajoute au moins une photo pour commencer.");
+      else setStatus(`${photos.length} page${photos.length > 1 ? "s" : ""} prête${photos.length > 1 ? "s" : ""}.`);
+    }
+  }
+  function setStatus(msg, err = false, spin = false) {
+    const s = $("status");
+    s.className = "status" + (err ? " err" : "");
+    s.innerHTML = (spin ? '<span class="spinner"></span>' : "") + esc(msg);
+  }
+
+  $("camera").onchange = (e) => { addFiles(e.target.files); e.target.value = ""; };
+  $("files").onchange = (e) => { addFiles(e.target.files); e.target.value = ""; };
+  const drop = $("drop");
+  drop.addEventListener("click", (e) => { if (e.target === drop || e.target.tagName === "STRONG" || e.target.tagName === "SMALL") $("files").click(); });
+  drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("files").click(); } });
+  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); addFiles(e.dataTransfer.files); });
+  document.addEventListener("paste", (e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) addFiles(f); });
+
+  // ---------- IA ----------
+  const FORMAT = `La fiche (tout sauf les exercices) doit tenir sur UNE page A4 imprimée : sois concis, une idée par ligne, définitions d'une phrase. Garde l'essentiel du cours, sans répétition.
+Réponds UNIQUEMENT avec un objet JSON de cette forme :
+{
+ "titre": string (titre du chapitre),
+ "matiere": string,
+ "resume": string (2 à 4 phrases simples),
+ "notions": [{"terme": string, "definition": string}] (4 à 8 définitions essentielles, une phrase chacune),
+ "points_cles": [string] (3 à 6 idées courtes à savoir par cœur),
+ "formules": [{"formule": string, "explication": string}] (formules, dates, règles ou propriétés, 0 à 6 ; [] si aucune),
+ "pieges": [string] (2 à 3 erreurs fréquentes au contrôle),
+ "a_retenir": string (UNE phrase mémo courte),
+ "exercices": [ un mélange de :
+   {"type":"qcm","enonce":string,"choix":[4 strings],"bonne":index 0-3,"explication":string}
+   {"type":"vrai_faux","enonce":string,"bonne":true|false,"explication":string}
+   {"type":"ouvert","enonce":string,"reponse":string (corrigé complet),"explication":string}
+ ]
+}`;
+
+  function consignes(nb) {
+    return `Niveau de l'élève : ${$("niveau").value}. Difficulté : ${$("diff").value}. Nombre d'exercices : ${nb}.` +
+      ($("hint").value.trim() ? ` Demande de l'élève : ${$("hint").value.trim()}.` : "") +
+      ` Écris tout en français, avec un vocabulaire adapté à ce niveau. Les exercices doivent porter uniquement sur le contenu du cours, varier les types (au moins un tiers d'exercices ouverts : questions de cours, applications, calculs ou analyses selon la matière), et ressembler à ce qu'on trouve dans un vrai contrôle. Écris les formules en texte lisible (ex : x² + 3x = 0), sans LaTeX.`;
+  }
+
+  const ERREURS = {
+    not_granted: "L’accès à l’IA n’a pas été autorisé pour cette page.",
+    sampling_disabled: "L’IA n’est pas disponible pour ce compte.",
+    rate_limited: "Trop de demandes d’un coup. Réessaie dans quelques minutes.",
+    session_expired: "Ta session a expiré : reconnecte-toi puis réessaie.",
+    image_rejected: "Une des photos n’a pas pu être lue. Essaie avec une autre photo (JPEG ou PNG).",
+    images_unavailable: "L’envoi de photos n’est pas possible ici.",
+    refused: "L’IA n’a pas pu traiter ce contenu.",
+    invalid_json: "La réponse de l’IA était incomplète. Clique à nouveau pour réessayer.",
+    prompt_too_large: "Le cours est trop long : essaie avec moins de pages.",
+    bad_key: "La clé Gemini n’est pas valide. Vérifie-la sur aistudio.google.com/apikey puis enregistre-la à nouveau.",
+    quota: "Limite gratuite de Gemini atteinte. Attends une minute (ou jusqu’à demain si c’est la limite du jour) puis réessaie.",
+    blocked: "Gemini a refusé de traiter ces photos. Essaie avec d’autres pages.",
+  };
+
+  // ---------- Gemini (hors de claude.ai) ----------
+  const GEM_KEY = "cahier-malin-gemini";
+  let gemModel = "gemini-flash-latest";
+  const gemErr = (code, message) => Object.assign(new Error(message || code), { code });
+
+  // Réduit les photos du téléphone (souvent 5 à 10 Mo) avant l'envoi.
+  async function toJpegBase64(file) {
+    const bmp = await createImageBitmap(file).catch(() => null);
+    if (!bmp) throw gemErr("image_rejected");
+    const k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.85).split(",")[1];
+  }
+
+  async function gemCall(key, body, signal) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${gemModel}:generateContent`, {
+      method: "POST", signal,
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify(body),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) return j;
+    const msg = j?.error?.message || "";
+    if (r.status === 429) throw gemErr("quota");
+    if (r.status === 404) throw gemErr("model_not_found");
+    if (r.status === 400 && /api key/i.test(msg) || r.status === 401 || r.status === 403) throw gemErr("bad_key");
+    throw gemErr("upstream_error", msg);
+  }
+
+  // Si l'alias n'existe plus, prend le premier modèle « flash » qui sait répondre.
+  async function gemPickModel(key, signal) {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": key }, signal });
+    const j = await r.json().catch(() => ({}));
+    const ok = (j.models || []).filter((m) => (m.supportedGenerationMethods || []).includes("generateContent") && /flash/.test(m.name) && !/lite|image|tts|live|audio|thinking|exp/.test(m.name));
+    if (!ok.length) throw gemErr("upstream_error");
+    gemModel = ok[ok.length - 1].name.replace(/^models\//, "");
+  }
+
+  function geminiBackend(key) {
+    return {
+      async json(prompt, { images, signal } = {}) {
+        const parts = [{ text: prompt }];
+        for (const f of images || []) parts.push({ inline_data: { mime_type: "image/jpeg", data: await toJpegBase64(f) } });
+        const body = { contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json", temperature: 0.7 } };
+        let j;
+        try { j = await gemCall(key, body, signal); }
+        catch (e) {
+          if (e.name === "AbortError") throw gemErr("cancelled");
+          if (e.code !== "model_not_found") throw e.code ? e : gemErr("upstream_error");
+          await gemPickModel(key, signal);
+          j = await gemCall(key, body, signal);
+        }
+        const cand = j.candidates?.[0];
+        if (!cand) throw gemErr(j.promptFeedback?.blockReason ? "blocked" : "upstream_error");
+        const text = (cand.content?.parts || []).map((p) => p.text || "").join("");
+        if (cand.finishReason === "SAFETY") throw gemErr("blocked");
+        try { return JSON.parse(text); }
+        catch {
+          const m = text.match(/[{[][\s\S]*[}\]]/);
+          try { return JSON.parse(m?.[0]); } catch { throw gemErr("invalid_json"); }
+        }
+      },
+    };
+  }
+
+  function setupGemini() {
+    mode = "gemini";
+    imgLimits = { maxCount: 10 };
+    $("gem").hidden = false;
+    let key = null;
+    try { key = localStorage.getItem(GEM_KEY); } catch {}
+    const show = () => {
+      $("gem-form").hidden = !!key; $("gem-ok").hidden = !key;
+      sample = key ? geminiBackend(key) : null;
+      updateGo();
+    };
+    $("gem-save").onclick = () => {
+      const v = $("gem-key").value.trim();
+      if (!v) { $("gem-key").focus(); return; }
+      key = v; $("gem-key").value = "";
+      try { localStorage.setItem(GEM_KEY, v); } catch {}
+      show();
+    };
+    $("gem-key").onkeydown = (e) => { if (e.key === "Enter") $("gem-save").click(); };
+    $("gem-forget").onclick = () => { key = null; try { localStorage.removeItem(GEM_KEY); } catch {} show(); };
+    show();
+  }
+
+  async function run(prompt, opts) {
+    ctl = new AbortController();
+    $("stop").hidden = false;
+    updateGo();
+    try {
+      return await sample.json(prompt, { ...opts, signal: ctl.signal, cache: false });
+    } catch (e) {
+      if (e?.name === "AbortError") e = { code: "cancelled" };
+      if (e?.code !== "cancelled") setStatus(ERREURS[e?.code] || "Problème de connexion avec l’IA. Réessaie.", true);
+      else setStatus("Génération arrêtée.");
+      return null;
+    } finally {
+      ctl = null;
+      $("stop").hidden = true;
+      $("go").disabled = !sample || !photos.length;
+    }
+  }
+
+  $("stop").onclick = () => ctl?.abort();
+
+  $("go").onclick = async () => {
+    const nb = Number($("nb").value);
+    setStatus("L’IA lit ton cours… (30 s à 1 min)", false, true);
+    const res = await run(
+      `Voici ${photos.length} photo(s) d'un cours d'élève (pages de cahier, polycopié ou manuel), dans l'ordre. Lis attentivement tout le texte, les schémas et les tableaux. Crée une fiche de révision fidèle au cours et ${nb} exercices corrigés pour préparer un contrôle.\n${consignes(nb)}\nSi les photos ne contiennent pas de cours lisible, renvoie {"erreur": "explication courte"}.\n\n${FORMAT}`,
+      { images: photos.map((p) => p.file) }
+    );
+    if (!res) return;
+    if (res.erreur) { setStatus(String(res.erreur), true); return; }
+    if (!Array.isArray(res.exercices)) { setStatus("La réponse de l’IA était incomplète. Réessaie.", true); return; }
+    data = res; answers = {}; tab = "fiche";
+    store.set({ data });
+    setStatus("C’est prêt !");
+    renderResult();
+    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  async function moreExercises(btn) {
+    if (!sample || !data) return;
+    btn.disabled = true;
+    const nb = Number($("nb").value);
+    setStatus("Nouveaux exercices en préparation…", false, true);
+    const fiche = JSON.stringify({ titre: data.titre, matiere: data.matiere, resume: data.resume, notions: data.notions, points_cles: data.points_cles, formules: data.formules, pieges: data.pieges });
+    const deja = (data.exercices || []).map((e) => "- " + e.enonce).join("\n");
+    const res = await run(
+      `Voici la fiche de révision d'un cours :\n${fiche}\n\nCrée ${nb} NOUVEAUX exercices corrigés, différents de ceux-ci :\n${deja}\n${consignes(nb)}\n\nRéponds UNIQUEMENT avec un objet JSON {"exercices": [...]} où chaque exercice suit l'un de ces formats :\n{"type":"qcm","enonce":string,"choix":[4 strings],"bonne":index 0-3,"explication":string}\n{"type":"vrai_faux","enonce":string,"bonne":true|false,"explication":string}\n{"type":"ouvert","enonce":string,"reponse":string,"explication":string}`,
+      { }
+    );
+    btn.disabled = false;
+    if (!res || !Array.isArray(res.exercices)) return;
+    data = { ...data, exemple: false, exercices: res.exercices };
+    answers = {}; tab = "exos";
+    store.set({ data });
+    setStatus("Nouveaux exercices prêts !");
+    renderResult();
+  }
+
+  // ---------- Rendu ----------
+  function renderResult() {
+    const r = $("result");
+    if (!data) { r.hidden = true; return; }
+    r.hidden = false;
+    const exos = data.exercices || [];
+    r.innerHTML = `
+      ${data.exemple ? '<div class="sample-note">Exemple : voici ce que tu obtiens avec un cours de SVT. Ajoute tes propres photos pour créer ta fiche.</div>' : ""}
+      <div class="result-head">
+        <span class="tag">${esc(data.matiere || "Cours")}</span>
+        <h2>${esc(data.titre || "Mon cours")}</h2>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tab-fiche" aria-selected="${tab === "fiche"}">Fiche de révision</button>
+        <button class="tab" role="tab" id="tab-exos" aria-selected="${tab === "exos"}">Exercices (${exos.length})</button>
+      </div>
+      <div id="pane"></div>`;
+    $("tab-fiche").onclick = () => { tab = "fiche"; renderResult(); };
+    $("tab-exos").onclick = () => { tab = "exos"; renderResult(); };
+    tab === "fiche" ? renderSheet($("pane")) : renderExos($("pane"));
+  }
+
+  function renderSheet(el) {
+    const d = data;
+    const list = (a) => (Array.isArray(a) ? a : []);
+    el.className = "sheet";
+    el.innerHTML = `
+      ${d.a_retenir ? `<div class="memo">→ ${esc(d.a_retenir)}</div>` : ""}
+      <section><h3>Résumé</h3><p>${esc(d.resume)}</p></section>
+      ${list(d.notions).length ? `<section><h3>Définitions</h3><dl class="defs">${list(d.notions).map((n) => `<div><dt><mark>${esc(n.terme)}</mark></dt><dd>${esc(n.definition)}</dd></div>`).join("")}</dl></section>` : ""}
+      ${list(d.points_cles).length ? `<section><h3>À savoir par cœur</h3><ul>${list(d.points_cles).map((p) => `<li>${esc(p)}</li>`).join("")}</ul></section>` : ""}
+      ${list(d.formules).length ? `<section><h3>Formules, dates et règles</h3>${list(d.formules).map((f) => `<div class="formula">${esc(f.formule)}${f.explication ? `<small>${esc(f.explication)}</small>` : ""}</div>`).join("")}</section>` : ""}
+      ${list(d.pieges).length ? `<section><h3>Pièges du contrôle</h3><ul class="traps">${list(d.pieges).map((p) => `<li>${esc(p)}</li>`).join("")}</ul></section>` : ""}
+      <div class="row">
+        <button class="btn" id="to-exos">M’entraîner</button>
+        <button class="btn ghost" id="copy">Copier la fiche</button>
+        <button class="btn ghost" id="dl" hidden>Télécharger en PDF</button>
+      </div>`;
+    $("to-exos").onclick = () => { tab = "exos"; renderResult(); };
+    $("copy").onclick = async (e) => {
+      const btn = e.currentTarget;
+      try { await navigator.clipboard.writeText(toMarkdown()); btn.textContent = "Copié !"; }
+      catch { const s = getSelection(); s.selectAllChildren(el); btn.textContent = "Texte sélectionné"; }
+      setTimeout(() => (btn.textContent = "Copier la fiche"), 2000);
+    };
+    // Sur claude.ai : capacité « downloads ». Ailleurs : lien de téléchargement classique.
+    const saver = window.claude?.use
+      ? window.claude.use("downloads")
+      : Promise.resolve({
+          async save({ filename, data }) {
+            const url = URL.createObjectURL(data);
+            const a = Object.assign(document.createElement("a"), { href: url, download: filename });
+            document.body.append(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+          },
+        });
+    saver.then((dl) => {
+      const b = $("dl");
+      if (!dl || !b || !window.jspdf) return;
+      b.hidden = false;
+      b.onclick = async () => {
+        b.disabled = true;
+        b.textContent = "Préparation du PDF…";
+        try {
+          const slug = (data.titre || "cours").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+          await dl.save({ filename: `fiche-${slug || "cours"}.pdf`, data: buildPdf() });
+          b.textContent = "PDF téléchargé";
+        } catch (e) {
+          b.textContent = e?.code === "cancelled" || e?.code === "declined" ? "Télécharger en PDF" : "Échec, réessaie";
+        }
+        b.disabled = false;
+        setTimeout(() => (b.textContent = "Télécharger en PDF"), 2500);
+      };
+    });
+  }
+
+  // ---------- PDF ----------
+  // Les polices standard du PDF ne connaissent que l'alphabet latin : on remplace indices, flèches, etc.
+  function pdfText(s) {
+    const map = { "₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9",
+      "⁰":"0","¹":"¹","²":"²","³":"³","⁴":"^4","⁵":"^5","⁶":"^6","⁷":"^7","⁸":"^8","⁹":"^9","⁻":"-","⁺":"+",
+      "→":"->","←":"<-","↔":"<->","⇒":"=>","⇔":"<=>","≤":"<=","≥":">=","≠":"!=","≈":"~","×":"×","÷":"÷","−":"-",
+      "√":"racine ","π":"pi","Δ":"Delta","α":"alpha","β":"beta","γ":"gamma","θ":"theta","λ":"lambda","μ":"µ","Ω":"Ohm","∞":"infini","°":"°","⚠":"!" };
+    return String(s ?? "").replace(/[^\x00-\xFF‘’“”–—…€œŒ•]/g, (c) => map[c] ?? "");
+  }
+
+  const PDF = { W: 210, H: 297, BLUE: [31, 79, 209], RED: [224, 82, 90], INK: [27, 35, 64], SOFT: [85, 96, 127], YEL: [255, 240, 122] };
+
+  // Outils d'écriture : s = échelle du texte, allowBreak = autoriser un saut de page.
+  function writer(doc, s, M, allowBreak) {
+    const { W, H, BLUE, RED, INK } = PDF;
+    const CW = W - 2 * M;
+    const w = { y: M, overflow: false, CW, M };
+    w.paperLines = () => { doc.setDrawColor(...RED); doc.setLineWidth(0.4); doc.line(M - 5, 0, M - 5, H); };
+    w.ensure = (h) => {
+      if (w.y + h <= H - M) return;
+      if (allowBreak) { doc.addPage(); w.paperLines(); w.y = M + 4; } else w.overflow = true;
+    };
+    w.text = (str, { size = 11, style = "normal", color = INK, indent = 0, gap = 1.2, font = "helvetica" } = {}) => {
+      size *= s;
+      doc.setFont(font, style); doc.setFontSize(size); doc.setTextColor(...color);
+      const lines = doc.splitTextToSize(pdfText(str), CW - indent);
+      const lh = size * 0.42;
+      lines.forEach((l) => { w.ensure(lh); doc.text(l, M + indent, w.y + lh * 0.8); w.y += lh; });
+      w.y += gap * s;
+    };
+    w.heading = (str) => {
+      w.ensure(12 * s); w.y += 2.5 * s;
+      doc.setFillColor(...RED); doc.rect(M, w.y + 1.1 * s, 2.4 * s, 2.4 * s, "F");
+      w.text(str, { size: 13, style: "bold", indent: 4.5 * s, gap: 1.2 });
+    };
+    w.bullet = (str, mark = "•") => {
+      doc.setFont("helvetica", "bold"); doc.setFontSize(11 * s); doc.setTextColor(...BLUE);
+      w.ensure(5 * s); doc.text(mark, M + 1, w.y + 3.7 * s);
+      w.text(str, { indent: 5.5 * s, gap: 0.8 });
+    };
+    return w;
+  }
+
+  // La fiche, pensée pour tenir sur une seule page A4.
+  function drawFiche(doc, s, allowBreak) {
+    const { BLUE, SOFT, INK, RED, YEL } = PDF;
+    const w = writer(doc, s, 15, allowBreak);
+    const { M, CW } = w;
+    w.paperLines();
+    w.text((data.matiere || "Cours").toUpperCase(), { size: 9, style: "bold", color: RED, gap: 0.6 });
+    w.text(data.titre || "Fiche de révision", { size: 20, style: "bold", gap: 0.6 });
+    w.text(`Fiche de révision · ${$("niveau").value}`, { size: 9, color: SOFT, gap: 3 });
+
+    if (data.a_retenir) {
+      doc.setFont("helvetica", "bold"); doc.setFontSize(12 * s);
+      const lines = doc.splitTextToSize(pdfText(data.a_retenir), CW - 12);
+      const lh = 12 * s * 0.42;
+      const h = lines.length * lh + 9 * s;
+      w.ensure(h);
+      doc.setFillColor(230, 236, 253); doc.roundedRect(M, w.y, CW, h, 2, 2, "F");
+      doc.setTextColor(...SOFT); doc.setFontSize(8 * s); doc.text("À RETENIR", M + 6, w.y + 4.6 * s);
+      doc.setTextColor(...BLUE); doc.setFontSize(12 * s);
+      lines.forEach((l, k) => doc.text(l, M + 6, w.y + 9.5 * s + k * lh));
+      w.y += h + 3 * s;
+    }
+
+    if (data.resume) { w.heading("Résumé"); w.text(data.resume); }
+
+    const notions = data.notions || [];
+    if (notions.length) {
+      w.heading("Définitions");
+      notions.forEach((n) => {
+        doc.setFont("helvetica", "bold"); doc.setFontSize(11 * s);
+        const t = pdfText(n.terme);
+        w.ensure(5 * s);
+        doc.setFillColor(...YEL); doc.rect(M, w.y + 1.6 * s, Math.min(doc.getTextWidth(t) + 2, CW), 2.8 * s, "F");
+        w.text(n.terme, { style: "bold", gap: 0.2, indent: 1 });
+        w.text(n.definition, { indent: 1, gap: 1.6 });
+      });
+    }
+    if (data.points_cles?.length) { w.heading("À savoir par cœur"); data.points_cles.forEach((p) => w.bullet(p)); }
+    if (data.formules?.length) {
+      w.heading("Formules, dates et règles");
+      data.formules.forEach((f) => {
+        doc.setFont("courier", "bold"); doc.setFontSize(11 * s);
+        const fl = doc.splitTextToSize(pdfText(f.formule), CW - 8);
+        doc.setFont("helvetica", "normal"); doc.setFontSize(9.5 * s);
+        const el = f.explication ? doc.splitTextToSize(pdfText(f.explication), CW - 8) : [];
+        const fh = 11 * s * 0.45, eh = 9.5 * s * 0.42;
+        const h = fl.length * fh + el.length * eh + 5 * s;
+        w.ensure(h);
+        doc.setDrawColor(207, 215, 234); doc.setLineWidth(0.3); doc.roundedRect(M, w.y, CW, h, 1.5, 1.5, "S");
+        doc.setFont("courier", "bold"); doc.setFontSize(11 * s); doc.setTextColor(...INK);
+        fl.forEach((l, k) => doc.text(l, M + 4, w.y + 4.6 * s + k * fh));
+        doc.setFont("helvetica", "normal"); doc.setFontSize(9.5 * s); doc.setTextColor(...SOFT);
+        el.forEach((l, k) => doc.text(l, M + 4, w.y + 4.6 * s + fl.length * fh + k * eh));
+        w.y += h + 2 * s;
+      });
+    }
+    if (data.pieges?.length) { w.heading("Pièges du contrôle"); data.pieges.forEach((p) => w.bullet(p, "!")); }
+    return w;
+  }
+
+  function buildPdf() {
+    const { jsPDF } = window.jspdf;
+    const { W, H, BLUE, SOFT } = PDF;
+
+    // Cherche la plus grande taille de texte qui fait tenir la fiche sur une page.
+    let scale = 0.55;
+    for (let s = 1; s >= 0.55; s -= 0.025) {
+      if (!drawFiche(new jsPDF({ unit: "mm", format: "a4" }), s, false).overflow) { scale = s; break; }
+    }
+    const doc = new jsPDF({ unit: "mm", format: "a4" });
+    drawFiche(doc, scale, true);
+    const fichePages = doc.getNumberOfPages();
+
+    // Exercices puis corrigé, à taille normale.
+    const exos = data.exercices || [];
+    if (exos.length) {
+      doc.addPage();
+      const w = writer(doc, 1, 18, true);
+      w.paperLines();
+      w.text("Exercices", { size: 18, style: "bold", gap: 3 });
+      exos.forEach((ex, i) => {
+        w.ensure(14);
+        const type = { qcm: "QCM", vrai_faux: "Vrai ou faux", ouvert: "Question" }[ex.type] || "Question";
+        w.text(`Exercice ${i + 1} · ${type}`, { size: 10, style: "bold", color: BLUE, gap: 0.5 });
+        w.text(ex.enonce, { gap: 1.5 });
+        if (ex.type === "qcm") (ex.choix || []).forEach((c, j) => w.text(`${"ABCD"[j] || j + 1}.  ${c}`, { indent: 4, gap: 0.6 }));
+        if (ex.type === "vrai_faux") w.text("[ ] Vrai     [ ] Faux", { indent: 4 });
+        if (ex.type === "ouvert") {
+          for (let k = 0; k < 4; k++) { w.ensure(8); doc.setDrawColor(207, 215, 234); doc.setLineWidth(0.2); doc.line(w.M, w.y + 6, w.M + w.CW, w.y + 6); w.y += 7.5; }
+        }
+        w.y += 3;
+      });
+
+      doc.addPage(); w.paperLines(); w.y = w.M;
+      w.text("Corrigé", { size: 18, style: "bold", gap: 3 });
+      exos.forEach((ex, i) => {
+        let rep = "";
+        if (ex.type === "qcm") rep = `${"ABCD"[Number(ex.bonne)] || ""}. ${(ex.choix || [])[Number(ex.bonne)] ?? ""}`;
+        else if (ex.type === "vrai_faux") rep = ex.bonne === true || ex.bonne === "true" ? "Vrai" : "Faux";
+        else rep = ex.reponse || "";
+        w.text(`Exercice ${i + 1}`, { size: 10, style: "bold", color: BLUE, gap: 0.5 });
+        w.text(rep, { style: "bold", gap: 0.8 });
+        if (ex.explication) w.text(ex.explication, { color: SOFT, size: 10, gap: 3 });
+        else w.y += 2;
+      });
+    }
+
+    // Pied de page (pas sur la fiche, pour lui laisser toute la place).
+    const n = doc.getNumberOfPages();
+    for (let p = fichePages + 1; p <= n; p++) {
+      doc.setPage(p); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...SOFT);
+      doc.text(`Cahier Malin · ${pdfText(data.titre || "")}`, 18, H - 8);
+      doc.text(`${p} / ${n}`, W - 18, H - 8, { align: "right" });
+    }
+    return doc.output("blob");
+  }
+
+  function toMarkdown() {
+    const d = data, L = [];
+    L.push(`# ${d.titre || "Fiche"}${d.matiere ? ` (${d.matiere})` : ""}`, "");
+    if (d.a_retenir) L.push(`> ${d.a_retenir}`, "");
+    L.push("## Résumé", d.resume || "", "");
+    if (d.notions?.length) { L.push("## Définitions"); d.notions.forEach((n) => L.push(`- **${n.terme}** : ${n.definition}`)); L.push(""); }
+    if (d.points_cles?.length) { L.push("## À savoir par cœur"); d.points_cles.forEach((p) => L.push(`- ${p}`)); L.push(""); }
+    if (d.formules?.length) { L.push("## Formules, dates et règles"); d.formules.forEach((f) => L.push(`- \`${f.formule}\`${f.explication ? ` : ${f.explication}` : ""}`)); L.push(""); }
+    if (d.pieges?.length) { L.push("## Pièges du contrôle"); d.pieges.forEach((p) => L.push(`- ${p}`)); L.push(""); }
+    return L.join("\n");
+  }
+
+  function renderExos(el) {
+    const exos = data.exercices || [];
+    const graded = Object.values(answers).filter((a) => a.ok !== null);
+    const ok = graded.filter((a) => a.ok).length;
+    el.className = "ex-list";
+    el.innerHTML = `
+      <div class="scorebar">
+        <div class="score">${ok} / ${graded.length} <small>bonnes réponses sur ${exos.length} exercices</small></div>
+        <div class="row">
+          <button class="btn small ghost" id="reset">Recommencer</button>
+          <button class="btn small" id="more">Encore des exercices</button>
+        </div>
+      </div>`;
+    $("reset").onclick = () => { answers = {}; renderResult(); };
+    $("more").onclick = (e) => moreExercises(e.currentTarget);
+    if (!sample) $("more").disabled = true;
+
+    exos.forEach((ex, i) => {
+      const card = document.createElement("article");
+      card.className = "ex";
+      const typeLabel = { qcm: "QCM", vrai_faux: "Vrai ou faux", ouvert: "Question ouverte" }[ex.type] || "Question";
+      card.innerHTML = `<div class="ex-top"><span class="ex-num">Exercice ${i + 1}</span><span class="chip">${typeLabel}</span></div><p class="ex-q"></p>`;
+      card.querySelector(".ex-q").textContent = ex.enonce || "";
+      const a = answers[i];
+
+      if (ex.type === "qcm" || ex.type === "vrai_faux") {
+        const opts = ex.type === "qcm" ? (ex.choix || []) : ["Vrai", "Faux"];
+        const good = ex.type === "qcm" ? Number(ex.bonne) : (ex.bonne === true || ex.bonne === "true" ? 0 : 1);
+        const box = document.createElement("div");
+        box.className = "choices";
+        opts.forEach((o, j) => {
+          const b = document.createElement("button");
+          b.className = "choice";
+          b.textContent = o;
+          if (a) {
+            b.disabled = true;
+            if (j === good) b.classList.add("good");
+            else if (j === a.pick) b.classList.add("bad");
+          }
+          b.onclick = () => { answers[i] = { ok: j === good, pick: j }; renderResult(); };
+          box.append(b);
+        });
+        card.append(box);
+        if (a) card.append(feedback(a.ok ? "good" : "bad", a.ok ? "Bravo !" : "Pas tout à fait.", ex.explication));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.id = "rep-" + i;
+        ta.placeholder = "Écris ta réponse ici (facultatif), puis regarde la correction.";
+        ta.value = a?.text || "";
+        ta.oninput = () => { answers[i] = { ...(answers[i] || { ok: null }), text: ta.value }; };
+        card.append(ta);
+        if (a?.shown) {
+          card.append(feedback("neutral", "Correction", [ex.reponse, ex.explication].filter(Boolean).join("\n\n")));
+          if (a.ok === null) {
+            const r = document.createElement("div");
+            r.className = "row";
+            r.innerHTML = `<span class="status">Tu avais bon ?</span><button class="btn small" data-v="1">Oui</button><button class="btn small ghost" data-v="0">Non</button>`;
+            r.querySelectorAll("button").forEach((b) => (b.onclick = () => { answers[i] = { ...answers[i], ok: b.dataset.v === "1" }; renderResult(); }));
+            card.append(r);
+          } else {
+            const s = document.createElement("span");
+            s.className = "status";
+            s.textContent = a.ok ? "✓ Compté juste" : "✗ À revoir";
+            card.append(s);
+          }
+        } else {
+          const b = document.createElement("button");
+          b.className = "btn small ghost";
+          b.textContent = "Voir la correction";
+          b.onclick = () => { answers[i] = { ok: null, text: ta.value, shown: true }; renderResult(); };
+          card.append(b);
+        }
+      }
+      el.append(card);
+    });
+  }
+
+  function feedback(kind, title, body) {
+    const f = document.createElement("div");
+    f.className = "feedback " + kind;
+    const b = document.createElement("b");
+    b.textContent = title;
+    f.append(b);
+    if (body) String(body).split("\n").forEach((line, k) => { if (k) f.append(document.createElement("br")); f.append(document.createTextNode(line)); });
+    return f;
+  }
+
+  // ---------- Démarrage ----------
+  data = store.get()?.data || EXEMPLE;
+  renderResult();
+  updateGo();
+
+  if (window.claude?.use) {
+    mode = "claude";
+    claude.use("sample").then(async (s) => {
+      if (!s) { setStatus("L’IA n’est pas disponible ici. Ouvre cette page sur claude.ai.", true); return; }
+      const lim = await s.limits().catch(() => null);
+      if (!lim?.images) { setStatus("L’envoi de photos n’est pas possible dans cette vue.", true); return; }
+      sample = s; imgLimits = lim.images;
+      $("files").accept = imgLimits.mediaTypes.join(",");
+      updateGo();
+    });
+  } else {
+    setupGemini();
+  }
+})();
+</script>
