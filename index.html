@@ -1,3 +1,5 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Photo2Fiche</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,6 +35,8 @@
   --good: #5fd497; --good-soft: #143326; --bad: #ff8a90; --bad-soft: #3a1a1e; color-scheme: dark }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
 body {
   background-color: var(--paper);
   background-image:
@@ -421,6 +425,45 @@ Réponds UNIQUEMENT avec un objet JSON de cette forme :
     };
   }
 
+  // ---------- Cloudflare (hors de claude.ai, sans clé pour les élèves) ----------
+  // Adresse du relais Cloudflare (voir cloudflare/GUIDE.md). Laisser vide pour ne pas l'utiliser.
+  const CLOUDFLARE_URL = "https://photo2fiche.gabquemart.workers.dev/";
+
+  const cloudflareBackend = {
+    async json(prompt, { images, signal } = {}) {
+      const imgs = [];
+      for (const f of images || []) imgs.push("data:image/jpeg;base64," + (await toJpegBase64(f)));
+      let r;
+      try {
+        r = await fetch(CLOUDFLARE_URL, {
+          method: "POST", signal,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt, images: imgs }),
+        });
+      } catch (e) {
+        throw e?.name === "AbortError" ? gemErr("cancelled") : gemErr("upstream_error");
+      }
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 429 || j.error === "quota") { setupGemini(); throw gemErr("cf_quota"); }
+      if (r.status === 413) throw gemErr("prompt_too_large");
+      if (!r.ok || typeof j.text !== "string") throw gemErr("upstream_error", j.message);
+      const text = j.text;
+      try { return JSON.parse(text); }
+      catch {
+        const m = text.match(/[{[][\s\S]*[}\]]/);
+        try { return JSON.parse(m?.[0]); } catch { throw gemErr("invalid_json"); }
+      }
+    },
+  };
+
+  function setupCloudflare() {
+    mode = "cloudflare";
+    imgLimits = { maxCount: 6 };
+    ERREURS.cf_quota = "L’IA gratuite du site a atteint sa limite pour aujourd’hui. Tu peux utiliser ta propre clé Gemini gratuite ci-dessous, ou réessayer demain.";
+    sample = cloudflareBackend;
+    updateGo();
+  }
+
   function setupGemini() {
     mode = "gemini";
     imgLimits = { maxCount: 10 };
@@ -565,7 +608,7 @@ Réponds UNIQUEMENT avec un objet JSON de cette forme :
         b.disabled = true;
         b.textContent = "Préparation du PDF…";
         try {
-          const slug = (data.titre || "cours").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+          const slug = (data.titre || "cours").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
           await dl.save({ filename: `fiche-${slug || "cours"}.pdf`, data: buildPdf() });
           b.textContent = "PDF téléchargé";
         } catch (e) {
@@ -851,6 +894,8 @@ Réponds UNIQUEMENT avec un objet JSON de cette forme :
       $("files").accept = imgLimits.mediaTypes.join(",");
       updateGo();
     });
+  } else if (CLOUDFLARE_URL) {
+    setupCloudflare();
   } else {
     setupGemini();
   }
