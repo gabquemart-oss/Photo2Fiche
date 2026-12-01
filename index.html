@@ -1,4 +1,4 @@
-<title>Cahier Malin</title>
+<title>Photo2Fiche</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@600&display=swap">
@@ -156,7 +156,7 @@ textarea { font: inherit; color: var(--ink); background: var(--paper); border: 1
 
 <div class="wrap">
   <header>
-    <h1>Cahier <span class="hand">Malin</span></h1>
+    <h1>Photo<span class="hand">2</span>Fiche</h1>
     <p>Prends ton cours en photo. L’IA te prépare une fiche de révision et des exercices corrigés pour ton prochain contrôle.</p>
   </header>
 
@@ -731,7 +731,7 @@ Réponds UNIQUEMENT avec un objet JSON de cette forme :
     const n = doc.getNumberOfPages();
     for (let p = fichePages + 1; p <= n; p++) {
       doc.setPage(p); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...SOFT);
-      doc.text(`Cahier Malin · ${pdfText(data.titre || "")}`, 18, H - 8);
+      doc.text(`Photo2Fiche · ${pdfText(data.titre || "")}`, 18, H - 8);
       doc.text(`${p} / ${n}`, W - 18, H - 8, { align: "right" });
     }
     return doc.output("blob");
